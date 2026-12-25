@@ -1,0 +1,575 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>沣科资料导航</title>
+<style>
+  :root{
+    --bg:#f4f6f9; --panel:#ffffff; --ink:#17202b; --muted:#66727f; --line:#e3e8ef;
+    --side:#121a26; --side-2:#1a2434; --side-ink:#e8eef6; --side-muted:#93a3b8;
+    --blue:#2563eb; --blue-soft:#e8effe; --teal:#0d9488; --teal-soft:#e0f4f1;
+    --amber:#d97706; --amber-soft:#fdf0dd; --gray-soft:#eef1f5;
+    --shadow:0 1px 2px rgba(23,32,43,.05),0 8px 24px -18px rgba(23,32,43,.35);
+    --radius:14px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0d1219; --panel:#161e29; --ink:#e8eef6; --muted:#9aa9bb; --line:#263242;
+      --side:#0a0f16; --side-2:#141d2a; --blue-soft:#1b2c4d; --teal-soft:#123331;
+      --amber-soft:#3a2a12; --gray-soft:#1e2836;
+      --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 26px -18px rgba(0,0,0,.7);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} *{transition:none!important} }
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  a{color:inherit}
+  button{font:inherit;cursor:pointer}
+  .layout{display:flex;align-items:flex-start;max-width:1440px;margin:0 auto}
+
+  /* ---------- Sidebar ---------- */
+  aside{
+    position:sticky;top:0;height:100vh;height:100dvh;width:264px;flex:0 0 264px;
+    background:linear-gradient(180deg,var(--side) 0%,var(--side-2) 100%);
+    color:var(--side-ink);display:flex;flex-direction:column;padding:28px 20px 20px;overflow-y:auto;
+  }
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand-mark{
+    width:42px;height:42px;flex:0 0 42px;border-radius:11px;display:grid;place-items:center;
+    background:linear-gradient(135deg,#2563eb,#0d9488);color:#fff;font-weight:700;font-size:18px;letter-spacing:.02em;
+  }
+  .brand h1{font-size:19px;margin:0;line-height:1.25;letter-spacing:.01em}
+  .brand p{margin:2px 0 0;font-size:12.5px;color:var(--side-muted)}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:22px 0 6px}
+  .stat{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:10px 6px;text-align:center}
+  .stat b{display:block;font-size:19px;line-height:1.1;font-variant-numeric:tabular-nums}
+  .stat span{font-size:11px;color:var(--side-muted)}
+  .nav-label{font-size:11.5px;letter-spacing:.14em;color:var(--side-muted);margin:20px 4px 8px}
+  nav{display:flex;flex-direction:column;gap:2px}
+  nav a{
+    display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:9px;
+    text-decoration:none;font-size:14.5px;color:#c7d2e0;min-height:40px;transition:background .15s,color .15s;
+  }
+  nav a:hover{background:rgba(255,255,255,.06);color:#fff}
+  nav a.active{background:rgba(37,99,235,.22);color:#fff}
+  nav a .dot{width:7px;height:7px;border-radius:50%;flex:0 0 7px}
+  nav a .n{margin-left:auto;font-size:12px;color:var(--side-muted);font-variant-numeric:tabular-nums}
+  nav a.active .n{color:#bcd2ff}
+  nav a .soon{margin-left:auto;font-size:11px;color:var(--side-muted);border:1px solid rgba(255,255,255,.16);padding:1px 7px;border-radius:99px}
+  .side-foot{margin-top:auto;padding-top:22px;font-size:12px;line-height:1.7;color:var(--side-muted)}
+  .side-foot strong{color:#dbe6f3;font-weight:600}
+
+  /* ---------- Main ---------- */
+  main{flex:1;min-width:0;padding:0 30px 10px}
+  .searchbar{
+    position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    padding:20px 0 14px;display:flex;align-items:center;gap:14px;
+  }
+  .searchbox{
+    flex:1;display:flex;align-items:center;gap:10px;background:var(--panel);
+    border:1px solid var(--line);border-radius:12px;padding:0 8px 0 16px;box-shadow:var(--shadow);
+  }
+  .searchbox:focus-within{border-color:var(--blue);outline:2px solid color-mix(in srgb,var(--blue) 25%,transparent)}
+  .searchbox svg{flex:0 0 auto;color:var(--muted)}
+  .searchbox input{
+    flex:1;min-width:0;border:0;outline:0;background:none;color:var(--ink);
+    font-size:15.5px;height:48px;font-family:inherit;
+  }
+  .searchbox input::placeholder{color:var(--muted)}
+  .clear-btn{
+    display:none;border:0;background:var(--gray-soft);color:var(--muted);border-radius:8px;
+    min-width:36px;min-height:36px;font-size:13px;padding:0 10px;
+  }
+  .clear-btn.show{display:block}
+  .result-hint{font-size:13px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+
+  section{scroll-margin-top:92px;padding:18px 0 8px}
+  section[hidden]{display:none}
+  .sec-head{display:flex;align-items:baseline;gap:10px;margin-bottom:14px}
+  .sec-head .bar{width:4px;height:20px;border-radius:3px;align-self:center}
+  .sec-head h2{font-size:20px;margin:0;letter-spacing:.01em}
+  .sec-head .count{font-size:12px;color:var(--muted);background:var(--gray-soft);border-radius:99px;padding:2px 9px;font-variant-numeric:tabular-nums}
+  .sec-head .desc{font-size:13px;color:var(--muted);margin-left:2px}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(272px,1fr));gap:14px}
+  .card{
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:18px;display:flex;flex-direction:column;gap:10px;box-shadow:var(--shadow);
+    transition:border-color .15s,transform .15s;
+  }
+  .card:hover{border-color:color-mix(in srgb,var(--blue) 45%,var(--line));transform:translateY(-2px)}
+  .card[hidden]{display:none}
+  .card-top{display:flex;gap:13px;align-items:flex-start}
+  .icon{width:46px;height:46px;flex:0 0 46px;border-radius:12px;display:grid;place-items:center}
+  .icon svg{width:23px;height:23px}
+  .card h3{font-size:16.5px;margin:2px 0 4px;line-height:1.35}
+  .card .intro{font-size:13.5px;line-height:1.6;color:var(--muted);margin:0}
+  .tags{display:flex;flex-wrap:wrap;gap:6px}
+  .tag{font-size:11.5px;padding:3px 9px;border-radius:99px;background:var(--gray-soft);color:var(--muted)}
+  .card-foot{margin-top:auto;display:flex;align-items:center;gap:10px;padding-top:4px}
+  .code{
+    display:flex;align-items:center;gap:7px;font-size:13px;color:var(--muted);
+    background:var(--gray-soft);border-radius:9px;padding:0 6px 0 11px;min-height:40px;
+  }
+  .code b{color:var(--ink);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px;letter-spacing:.06em}
+  .copy-btn{
+    border:0;background:var(--panel);color:var(--blue);border-radius:7px;min-height:30px;
+    padding:0 10px;font-size:12.5px;font-weight:600;
+  }
+  .copy-btn:active{transform:scale(.96)}
+  .cta{
+    margin-left:auto;display:inline-flex;align-items:center;gap:6px;text-decoration:none;
+    background:var(--blue);color:#fff;font-size:14px;font-weight:600;
+    padding:0 18px;min-height:42px;border-radius:10px;white-space:nowrap;transition:filter .15s;
+  }
+  .cta:hover{filter:brightness(1.1)}
+  .cta.service{background:var(--amber)}
+  .cta svg{width:14px;height:14px}
+
+  .card.soon{border-style:dashed;box-shadow:none;background:transparent}
+  .card.soon:hover{transform:none;border-color:var(--line)}
+  .card.soon .icon{background:var(--gray-soft);color:var(--muted)}
+  .card.soon h3{color:var(--muted)}
+  .soon-badge{align-self:flex-start;font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:3px 11px}
+
+  .empty{
+    display:none;text-align:center;padding:64px 20px;color:var(--muted);
+    border:1px dashed var(--line);border-radius:var(--radius);margin-top:18px;background:var(--panel);
+  }
+  .empty.show{display:block}
+  .empty b{display:block;font-size:16px;color:var(--ink);margin-bottom:6px}
+  .empty button{
+    margin-top:16px;border:1px solid var(--line);background:var(--panel);color:var(--blue);
+    border-radius:9px;min-height:40px;padding:0 18px;font-weight:600;font-size:14px;
+  }
+
+  footer{
+    margin:34px 0 26px;padding:18px 20px;border-radius:var(--radius);
+    background:var(--blue-soft);font-size:14px;line-height:1.75;
+  }
+  footer .hl{font-weight:700;color:var(--blue)}
+  @media (prefers-color-scheme: dark){ footer .hl{color:#8fb4ff} }
+  footer p{margin:0}
+
+  .toast{
+    position:fixed;left:50%;bottom:calc(28px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translate(-50%,16px);background:#17202b;color:#fff;font-size:14px;
+    padding:11px 20px;border-radius:99px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:50;
+    box-shadow:0 10px 30px rgba(0,0,0,.25);white-space:nowrap;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  /* ---------- Mobile ---------- */
+  @media (max-width:860px){
+    .layout{flex-direction:column}
+    aside{position:static;width:100%;flex:none;height:auto;padding:20px 18px 14px;overflow:visible}
+    .stats{margin:16px 0 2px}
+    .nav-label{display:none}
+    nav{
+      flex-direction:row;overflow-x:auto;gap:8px;padding:12px 2px 4px;
+      scrollbar-width:none;-webkit-overflow-scrolling:touch;
+    }
+    nav::-webkit-scrollbar{display:none}
+    nav a{flex:0 0 auto;border:1px solid rgba(255,255,255,.14);border-radius:99px;padding:8px 14px;min-height:38px}
+    nav a .n,nav a .soon{margin-left:2px}
+    .side-foot{display:none}
+    main{width:100%;padding:0 16px 6px}
+    .searchbar{padding:14px 0 10px}
+    .result-hint{display:none}
+    section{scroll-margin-top:84px;padding-top:14px}
+    .grid{grid-template-columns:1fr}
+    .sec-head .desc{display:none}
+  }
+  @media (min-width:861px) and (max-width:1180px){
+    aside{width:226px;flex-basis:226px}
+    main{padding:0 22px 10px}
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+
+  <aside>
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">沣</div>
+      <div>
+        <h1>沣科资料导航</h1>
+        <p>原创整理，随取随学</p>
+      </div>
+    </div>
+
+    <div class="stats" aria-label="站点统计">
+      <div class="stat"><b>7</b><span>已上架资源</span></div>
+      <div class="stat"><b>6</b><span>分类板块</span></div>
+      <div class="stat"><b>5</b><span>网盘资料包</span></div>
+    </div>
+
+    <p class="nav-label">分类导航</p>
+    <nav id="catNav" aria-label="分类导航">
+      <a href="#cat-work" data-target="cat-work" class="active"><span class="dot" style="background:#3b82f6"></span>职场工具<span class="n">3</span></a>
+      <a href="#cat-life" data-target="cat-life"><span class="dot" style="background:#14b8a6"></span>效率生活<span class="n">2</span></a>
+      <a href="#cat-service" data-target="cat-service"><span class="dot" style="background:#f59e0b"></span>代做服务<span class="n">2</span></a>
+      <a href="#cat-exam" data-target="cat-exam"><span class="dot" style="background:#8b93a1"></span>考证学习<span class="soon">即将上架</span></a>
+      <a href="#cat-design" data-target="cat-design"><span class="dot" style="background:#8b93a1"></span>设计素材<span class="soon">即将上架</span></a>
+      <a href="#cat-side" data-target="cat-side"><span class="dot" style="background:#8b93a1"></span>副业教学<span class="soon">即将上架</span></a>
+    </nav>
+
+    <div class="side-foot">
+      <strong>领取方式</strong><br>
+      点「转存领取」打开百度网盘，输入提取码，先转存到自己网盘再使用。
+    </div>
+  </aside>
+
+  <main>
+    <div class="searchbar">
+      <div class="searchbox">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="searchInput" type="search" placeholder="搜索资源，如：简历、记账、合同…" aria-label="搜索资源" autocomplete="off">
+        <button class="clear-btn" id="clearBtn" type="button">清除</button>
+      </div>
+      <span class="result-hint" id="resultHint">共 7 项资源</span>
+    </div>
+
+    <!-- 职场工具 -->
+    <section id="cat-work">
+      <div class="sec-head">
+        <span class="bar" style="background:var(--blue)"></span>
+        <h2>职场工具</h2><span class="count">3</span>
+        <span class="desc">求职、办公、签约常用的现成模板</span>
+      </div>
+      <div class="grid">
+
+        <article class="card" data-search="简历模板板块包 6份word简历 句式库 通用 销售 运营 行政 应届 技术 求职">
+          <div class="card-top">
+            <div class="icon" style="background:var(--blue-soft);color:var(--blue)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>
+            </div>
+            <div>
+              <h3>简历模板板块包</h3>
+              <p class="intro">6 份 Word 简历 + 句式库，通用 / 销售 / 运营 / 行政 / 应届 / 技术</p>
+            </div>
+          </div>
+          <div class="tags"><span class="tag">Word 可编辑</span><span class="tag">6 份模板</span><span class="tag">附句式库</span></div>
+          <div class="card-foot">
+            <span class="code">提取码 <b>ixs5</b><button class="copy-btn" type="button" data-copy="ixs5">复制</button></span>
+            <a class="cta" href="https://pan.baidu.com/s/1QH7z2_ahGXMcx3QMTg-3Ew" target="_blank" rel="noopener noreferrer">转存领取
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+          </div>
+        </article>
+
+        <article class="card" data-search="excel表格板块包 6张带公式表格 记账 库存 客户跟进 考勤 销售日报 项目进度">
+          <div class="card-top">
+            <div class="icon" style="background:var(--blue-soft);color:var(--blue)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 10v10M15 10v10"/></svg>
+            </div>
+            <div>
+              <h3>Excel 表格板块包</h3>
+              <p class="intro">6 张带公式表格：记账 / 库存 / 客户跟进 / 考勤 / 销售日报 / 项目进度</p>
+            </div>
+          </div>
+          <div class="tags"><span class="tag">带公式</span><span class="tag">6 张表格</span><span class="tag">开箱即用</span></div>
+          <div class="card-foot">
+            <span class="code">提取码 <b>ixs5</b><button class="copy-btn" type="button" data-copy="ixs5">复制</button></span>
+            <a class="cta" href="https://pan.baidu.com/s/1QH7z2_ahGXMcx3QMTg-3Ew" target="_blank" rel="noopener noreferrer">转存领取
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+          </div>
+        </article>
+
+        <article class="card" data-search="合同模板板块包 6份word合同 租房 借条 买卖 劳务 保密 合作 检查清单 协议">
+          <div class="card-top">
+            <div class="icon" style="background:var(--blue-soft);color:var(--blue)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M8 6h8"/><path d="M6 6l-2.5 6a3.5 3.5 0 0 0 5 0L6 6zM18 6l-2.5 6a3.5 3.5 0 0 0 5 0L18 6z"/><path d="M12 6v12M8 21h8"/></svg>
+            </div>
+            <div>
+              <h3>合同模板板块包</h3>
+              <p class="intro">6 份 Word 合同：租房 / 借条 / 买卖 / 劳务 / 保密 / 合作 + 检查清单</p>
+            </div>
+          </div>
+          <div class="tags"><span class="tag">Word 可编辑</span><span class="tag">6 份合同</span><span class="tag">附检查清单</span></div>
+          <div class="card-foot">
+            <span class="code">提取码 <b>6bre</b><button class="copy-btn" type="button" data-copy="6bre">复制</button></span>
+            <a class="cta" href="https://pan.baidu.com/s/18_vFBRqXbOQRS9DF0RKjAA" target="_blank" rel="noopener noreferrer">转存领取
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- 效率生活 -->
+    <section id="cat-life">
+      <div class="sec-head">
+        <span class="bar" style="background:var(--teal)"></span>
+        <h2>效率生活</h2><span class="count">2</span>
+        <span class="desc">把日子和工作都安排明白</span>
+      </div>
+      <div class="grid">
+
+        <article class="card" data-search="手账模板板块包 7张可打印计划页 月计划 周计划 日计划 习惯打卡 记账 旅行清单">
+          <div class="card-top">
+            <div class="icon" style="background:var(--teal-soft);color:var(--teal)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h14a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H5z"/><path d="M9 3v18"/><path d="M13 8h4M13 12h4"/></svg>
+            </div>
+            <div>
+              <h3>手账模板板块包</h3>
+              <p class="intro">7 张可打印计划页：月 / 周 / 日计划、习惯打卡、记账、旅行清单</p>
+            </div>
+          </div>
+          <div class="tags"><span class="tag">可打印</span><span class="tag">7 张计划页</span><span class="tag">Word 可编辑</span></div>
+          <div class="card-foot">
+            <span class="code">提取码 <b>p3e9</b><button class="copy-btn" type="button" data-copy="p3e9">复制</button></span>
+            <a class="cta" href="https://pan.baidu.com/s/1wImntYf3a1IzJHleT6qukA" target="_blank" rel="noopener noreferrer">转存领取
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+          </div>
+        </article>
+
+        <article class="card" data-search="notion模板板块包 5套页面模板 5个数据库模板 一周上手指南 笔记 任务管理">
+          <div class="card-top">
+            <div class="icon" style="background:var(--teal-soft);color:var(--teal)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg>
+            </div>
+            <div>
+              <h3>Notion 模板板块包</h3>
+              <p class="intro">5 套页面模板 + 5 个数据库模板，附一周上手指南</p>
+            </div>
+          </div>
+          <div class="tags"><span class="tag">5 套页面</span><span class="tag">5 个数据库</span><span class="tag">附上手指南</span></div>
+          <div class="card-foot">
+            <span class="code">提取码 <b>trc5</b><button class="copy-btn" type="button" data-copy="trc5">复制</button></span>
+            <a class="cta" href="https://pan.baidu.com/s/1idfJz7NJAaE7fseETRHhsw" target="_blank" rel="noopener noreferrer">转存领取
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- 代做服务 -->
+    <section id="cat-service">
+      <div class="sec-head">
+        <span class="bar" style="background:var(--amber)"></span>
+        <h2>代做服务</h2><span class="count">2</span>
+        <span class="desc">不想自己动手，直接交给我</span>
+      </div>
+      <div class="grid">
+
+        <article class="card" data-search="办公代做 excel公式 ppt美化 word排版 先看需求再报价 表格 文档 演示">
+          <div class="card-top">
+            <div class="icon" style="background:var(--amber-soft);color:var(--amber)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></svg>
+            </div>
+            <div>
+              <h3>办公代做</h3>
+              <p class="intro">Excel 公式 / PPT 美化 / Word 排版，先看需求再报价</p>
+            </div>
+          </div>
+          <div class="tags"><span class="tag">Excel</span><span class="tag">PPT</span><span class="tag">Word</span><span class="tag">先沟通后报价</span></div>
+          <div class="card-foot">
+            <a class="cta service" href="https://www.goofish.com/item?id=1109145106619" target="_blank" rel="noopener noreferrer">闲鱼下单
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+          </div>
+        </article>
+
+        <article class="card" data-search="电子请柬定制 宝宝宴 婚礼 乔迁 升学宴 手机请柬 当天出 邀请函">
+          <div class="card-top">
+            <div class="icon" style="background:var(--amber-soft);color:var(--amber)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+            </div>
+            <div>
+              <h3>电子请柬定制</h3>
+              <p class="intro">宝宝宴 / 婚礼 / 乔迁 / 升学宴，手机请柬当天出</p>
+            </div>
+          </div>
+          <div class="tags"><span class="tag">手机请柬</span><span class="tag">当天出稿</span><span class="tag">一对一定制</span></div>
+          <div class="card-foot">
+            <a class="cta service" href="https://www.goofish.com/item?id=1109248350297" target="_blank" rel="noopener noreferrer">闲鱼下单
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- 即将上架 -->
+    <section id="cat-exam">
+      <div class="sec-head">
+        <span class="bar" style="background:#8b93a1"></span>
+        <h2>考证学习</h2><span class="count">即将上架</span>
+      </div>
+      <div class="grid">
+        <article class="card soon" data-search="考证学习 备考资料 敬请期待">
+          <div class="card-top">
+            <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg></div>
+            <div><h3>备考资料包</h3><p class="intro">正在整理中，敬请期待</p></div>
+          </div>
+          <span class="soon-badge">即将上架</span>
+        </article>
+        <article class="card soon" data-search="考证学习 刷题笔记 敬请期待">
+          <div class="card-top">
+            <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></div>
+            <div><h3>刷题与笔记整理</h3><p class="intro">正在整理中，敬请期待</p></div>
+          </div>
+          <span class="soon-badge">即将上架</span>
+        </article>
+      </div>
+    </section>
+
+    <section id="cat-design">
+      <div class="sec-head">
+        <span class="bar" style="background:#8b93a1"></span>
+        <h2>设计素材</h2><span class="count">即将上架</span>
+      </div>
+      <div class="grid">
+        <article class="card soon" data-search="设计素材 海报模板 敬请期待">
+          <div class="card-top">
+            <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg></div>
+            <div><h3>海报与封面模板</h3><p class="intro">正在整理中，敬请期待</p></div>
+          </div>
+          <span class="soon-badge">即将上架</span>
+        </article>
+        <article class="card soon" data-search="设计素材 字体配色 敬请期待">
+          <div class="card-top">
+            <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1" fill="currentColor"/><circle cx="12" cy="7.5" r="1" fill="currentColor"/><circle cx="15.5" cy="10" r="1" fill="currentColor"/></svg></div>
+            <div><h3>字体与配色参考</h3><p class="intro">正在整理中，敬请期待</p></div>
+          </div>
+          <span class="soon-badge">即将上架</span>
+        </article>
+      </div>
+    </section>
+
+    <section id="cat-side">
+      <div class="sec-head">
+        <span class="bar" style="background:#8b93a1"></span>
+        <h2>副业教学</h2><span class="count">即将上架</span>
+      </div>
+      <div class="grid">
+        <article class="card soon" data-search="副业教学 入门指南 敬请期待">
+          <div class="card-top">
+            <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V6a2 2 0 0 1 2-2h13v13H6a2 2 0 0 0-2 2z"/><path d="M4 19a2 2 0 0 0 2 2h13"/></svg></div>
+            <div><h3>副业入门指南</h3><p class="intro">正在整理中，敬请期待</p></div>
+          </div>
+          <span class="soon-badge">即将上架</span>
+        </article>
+        <article class="card soon" data-search="副业教学 工具清单 敬请期待">
+          <div class="card-top">
+            <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18v3h3l5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7z"/></svg></div>
+            <div><h3>实用工具清单</h3><p class="intro">正在整理中，敬请期待</p></div>
+          </div>
+          <span class="soon-badge">即将上架</span>
+        </article>
+      </div>
+    </section>
+
+    <div class="empty" id="emptyState">
+      <b>没找到相关资源</b>
+      换个关键词试试，比如「简历」「记账」「请柬」
+      <br><button type="button" id="emptyClear">查看全部资源</button>
+    </div>
+
+    <footer>
+      <p>本站资源为原创整理。重点：<span class="hl">先转存到自己网盘再使用</span>，转存后长期有效，不怕链接失效。代做服务请到闲鱼下单，先沟通需求再报价。</p>
+    </footer>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  var input = document.getElementById('searchInput');
+  var clearBtn = document.getElementById('clearBtn');
+  var hint = document.getElementById('resultHint');
+  var empty = document.getElementById('emptyState');
+  var cards = Array.prototype.slice.call(document.querySelectorAll('.card'));
+  var sections = Array.prototype.slice.call(document.querySelectorAll('main section'));
+
+  function applySearch(){
+    var q = input.value.trim().toLowerCase();
+    clearBtn.classList.toggle('show', q.length > 0);
+    var visibleReal = 0;
+    cards.forEach(function(card){
+      var hay = (card.getAttribute('data-search') || '').toLowerCase();
+      var show = !q || hay.indexOf(q) !== -1;
+      card.hidden = !show;
+      if (show && !card.classList.contains('soon')) visibleReal++;
+    });
+    sections.forEach(function(sec){
+      var any = sec.querySelector('.card:not([hidden])');
+      sec.hidden = !any;
+    });
+    empty.classList.toggle('show', visibleReal === 0 && q.length > 0);
+    hint.textContent = q ? ('找到 ' + visibleReal + ' 项资源') : '共 7 项资源';
+  }
+  input.addEventListener('input', applySearch);
+  function clearSearch(){ input.value = ''; applySearch(); input.focus(); }
+  clearBtn.addEventListener('click', clearSearch);
+  document.getElementById('emptyClear').addEventListener('click', clearSearch);
+
+  /* Copy extraction code */
+  var toast = document.getElementById('toast');
+  var toastTimer = null;
+  function showToast(msg){
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toast.classList.remove('show'); }, 1800);
+  }
+  document.querySelectorAll('[data-copy]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var code = btn.getAttribute('data-copy');
+      function done(){
+        btn.textContent = '已复制';
+        showToast('提取码 ' + code + ' 已复制');
+        setTimeout(function(){ btn.textContent = '复制'; }, 1800);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(done, function(){ fallback(); });
+      } else { fallback(); }
+      function fallback(){
+        var ta = document.createElement('textarea');
+        ta.value = code; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); done(); }
+        catch(e){ showToast('提取码是 ' + code + '，请手动输入'); }
+        document.body.removeChild(ta);
+      }
+    });
+  });
+
+  /* Scroll-spy for category nav */
+  var navLinks = Array.prototype.slice.call(document.querySelectorAll('#catNav a'));
+  function setActive(id){
+    navLinks.forEach(function(a){
+      var on = a.getAttribute('data-target') === id;
+      a.classList.toggle('active', on);
+      if (on && window.innerWidth <= 860) {
+        var nav = a.parentNode;
+        nav.scrollTo({left: a.offsetLeft - (nav.clientWidth - a.offsetWidth) / 2, behavior:'smooth'});
+      }
+    });
+  }
+  navLinks.forEach(function(a){
+    a.addEventListener('click', function(){ setActive(a.getAttribute('data-target')); });
+  });
+  if ('IntersectionObserver' in window) {
+    var spy = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (e.isIntersecting) setActive(e.target.id);
+      });
+    }, { rootMargin: '-25% 0px -65% 0px' });
+    sections.forEach(function(sec){ spy.observe(sec); });
+  }
+})();
+</script>
+</body>
+</html>
